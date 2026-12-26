@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ff"><title>Споёмся · Подарки</title>
+<link rel="stylesheet" href="/app/style.css?v=19">
+<script src="https://st.max.ru/js/max-web-app.js" defer></script><script src="/app/app.js?v=18" defer></script>
+<script src="/app/create.js?v=18" defer></script><script src="/app/home.js?v=4" defer></script><script src="/app/cards.js?v=16" defer></script><script src="/app/stats.js?v=3" defer></script></head><body>
+<div class="shell">
+<header class="masthead">
+    <a class="brand" href="?section=create" data-section="create"><img src="/app/bird.png" alt="" width="42" height="42">Споёмся</a>
+    <a class="chat-link" href="https://max.ru/se1000013983_bot" data-chat>В чат <span aria-hidden="true">↗</span></a>
+</header>
+<button type="button" class="button secondary" id="stats-button" hidden>Статистика</button>
+<main id="main">
+    <section id="create" aria-labelledby="create-heading">
+        <div id="creation-choices">
+        <div id="offer-status" role="status">Откройте приложение в MAX, чтобы создать подарок.</div>
+        <div class="creation-list" hidden>
+            <div class="banner">
+                <img src="/app/bird.png" alt="">
+                <h1 id="create-heading" tabindex="-1"><span id="pair-name"></span><b id="pair-price"></b></h1>
+                <p id="pair-offer"></p>
+                <button class="cta" id="start-pair" data-price="179">Создать комплект</button>
+            </div>
+            <div id="examples" hidden></div>
+            <div class="head"><h2 id="other-heading">Создать отдельно</h2><button class="more" data-more>Примеры подарков ›</button></div>
+            <button class="pick" id="start-song" data-price="149"><i>♫</i><span><b>Песня</b><small>Два исполнения</small></span><em></em></button>
+            <div id="card-entry-actions">
+                <button class="pick tone1" id="start-card" data-price="49"><i>✉</i><span><b>Открытка</b><small>По описанию или фото</small></span><em></em></button>
+                <button class="pick tone2" id="start-pack" data-price="99"><i>✦</i><span><b>4 открытки</b><small>Создавайте по одной</small></span><em></em></button>
+            </div>
+            <div id="recent-gift" hidden>
+                <div class="head"><h2>Последний подарок</h2><button class="more" data-section="gifts">Все подарки ›</button></div>
+                <button class="pick saved"><i>🎁</i><span><b></b><small></small></span><em>›</em></button>
+            </div>
+        </div>
+        <dialog id="samples"><div class="head"><h2></h2><button aria-label="Закрыть" class="close">×</button></div><div class="contents"></div></dialog>
+        </div>
+        <section id="song-wizard" class="wizard" aria-label="Создание песни" hidden></section>
+    </section>
+    <section id="gifts" aria-labelledby="gifts-heading" hidden>
+        <div id="library">
+            <h1 id="gifts-heading" tabindex="-1">Мои подарки</h1>
+            <div class="filters" aria-label="Вид подарка">
+                <button type="button" class="filter" data-filter="songs" aria-pressed="true">Песни</button>
+                <button type="button" class="filter" data-filter="cards" aria-pressed="false">Открытки</button>
+                <button type="button" class="filter" data-filter="bundles" aria-pressed="false">Комплекты</button>
+            </div>
+            <div id="collection"></div>
+        </div>
+        <div id="detail" hidden></div>
+    </section>
+</main>
+</div>
+<div class="dock" id="dock">
+    <p class="notification" id="notice" role="status"></p>
+    <section class="player" id="player" aria-label="Плеер" hidden>
+        <div class="player-top">
+            <span class="record player-record" aria-hidden="true"></span>
+            <div class="player-text"><strong id="player-title"></strong><small id="player-version"></small></div>
+            <button type="button" class="control previous" id="previous" aria-label="Первое исполнение">⏮</button>
+            <button type="button" class="control toggle" id="toggle" aria-label="Воспроизвести"><span aria-hidden="true"></span></button>
+            <button type="button" class="control next" id="next" aria-label="Второе исполнение">⏭</button>
+        </div>
+        <div class="timeline">
+            <span id="elapsed">0:00</span>
+            <input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="Позиция воспроизведения" disabled>
+            <span id="duration">–:–</span>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+    </section>
+    <nav class="tabs" aria-label="Разделы">
+        <a href="?section=create" data-section="create" aria-current="page"><span class="nav-plus" aria-hidden="true">＋</span>Создать</a>
+        <a href="?section=gifts" data-section="gifts"><span class="nav-gift" aria-hidden="true"></span>Мои подарки</a>
+    </nav>
+</div>
+<dialog id="stats-panel" aria-labelledby="stats-title">
+    <div class="stats-top"><h2 id="stats-title">Статистика</h2><button class="button secondary stats-close" type="button">Закрыть</button></div>
+    <form hidden>
+        <label for="owner-code">Одноразовый код владельца</label>
+        <input id="owner-code" name="code" type="password" maxlength="64" required autocomplete="off">
+        <p role="alert"></p>
+        <button class="button primary" type="submit">Привязать мой MAX</button>
+    </form>
+    <div class="stats-body" hidden>
+        <label for="stats-days">Первый вход за период</label>
+        <div class="stats-top"><select id="stats-days">
+            <option value="0">Всё время</option><option value="1">24 часа</option>
+            <option value="7">7 дней</option><option value="30">30 дней</option>
+        </select><button class="button secondary stats-refresh" type="button">Обновить</button></div>
+        <label><input type="checkbox"> Учитывать мой аккаунт</label>
+        <p><button class="button secondary" type="button" id="browser-code">Код для браузера</button></p>
+        <input hidden readonly aria-label="Код на 5 минут" id="browser-value">
+        <p id="browser-info"></p>
+        <div class="stats-data" aria-live="polite"></div>
+    </div>
+</dialog>
+<dialog id="edit"><form method="dialog">
+    <h2>Переделать песню</h2><p id="song-name"></p>
+    <label for="feedback">Что изменить?</label>
+    <textarea id="feedback" placeholder="Например, сделай звучание бодрее" maxlength="400" minlength="3" required rows="4"></textarea>
+    <p id="feedback-status" role="status"></p>
+    <div class="actions"><button type="button" class="button secondary" id="cancel">Отмена</button>
+    <button type="submit" class="button primary">Запустить переделку</button></div>
+</form></dialog>
+</body></html>

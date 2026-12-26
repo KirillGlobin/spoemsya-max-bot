@@ -1,0 +1,125 @@
+name: max-gifts-dev
+x-app: &app
+  build: .
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  environment: &settings
+    APP_ENV: dev
+    MINIAPP_ENABLED: ${DEV_MINIAPP_ENABLED:-0}
+    FULL_SONGS: ${DEV_FULL_SONGS:-0}
+    MUSIC_ENABLED: ${DEV_MUSIC_ENABLED:-0}
+    MUSIC_DAILY_LIMIT: ${DEV_MUSIC_DAILY_LIMIT:-10}
+    MUSIC_USER_LIMIT: ${DEV_MUSIC_USER_LIMIT:-2}
+    KIE_MODEL: ${DEV_KIE_MODEL:-V6_1}
+    CARD_AI_ENABLED: ${DEV_CARD_AI_ENABLED:-0}
+    AI_ENABLED: ${DEV_AI_ENABLED:-0}
+    VOICE_ENABLED: ${DEV_VOICE_ENABLED:-0}
+    AI_MODEL: ${DEV_AI_MODEL:-aliceai-llm}
+    AI_DAILY_LIMIT: ${DEV_AI_DAILY_LIMIT:-100}
+    AI_USER_LIMIT: ${DEV_AI_USER_LIMIT:-8}
+    DATABASE_URL: postgresql://gifts:${DEV_DB_PASSWORD:?Set hexadecimal DEV_DB_PASSWORD}@db:5432/gifts_dev
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gifts
+      POSTGRES_DB: gifts_dev
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db/005.sql:/docker-entrypoint-initdb.d/005.sql:ro
+      - ./db/006.sql:/docker-entrypoint-initdb.d/006.sql:ro
+      - ./db/007.sql:/docker-entrypoint-initdb.d/007.sql:ro
+      - ./db/008.sql:/docker-entrypoint-initdb.d/008.sql:ro
+      - ./db/009.sql:/docker-entrypoint-initdb.d/009.sql:ro
+      - ./db/010.sql:/docker-entrypoint-initdb.d/010.sql:ro
+      - ./db/011.sql:/docker-entrypoint-initdb.d/011.sql:ro
+      - ./db/012.sql:/docker-entrypoint-initdb.d/012.sql:ro
+      - ./db/013.sql:/docker-entrypoint-initdb.d/013.sql:ro
+      - ./db/014.sql:/docker-entrypoint-initdb.d/014.sql:ro
+      - ./db/015.sql:/docker-entrypoint-initdb.d/015.sql:ro
+      - ./db/016.sql:/docker-entrypoint-initdb.d/016.sql:ro
+      - ./db/017.sql:/docker-entrypoint-initdb.d/017.sql:ro
+      - ./db/018.sql:/docker-entrypoint-initdb.d/018.sql:ro
+      - ./db/019.sql:/docker-entrypoint-initdb.d/019.sql:ro
+      - ./db/020.sql:/docker-entrypoint-initdb.d/020.sql:ro
+      - ./db/021.sql:/docker-entrypoint-initdb.d/021.sql:ro
+      - ./db/004.sql:/docker-entrypoint-initdb.d/004.sql:ro
+      - ./db/003.sql:/docker-entrypoint-initdb.d/003.sql:ro
+      - ./db/002.sql:/docker-entrypoint-initdb.d/002.sql:ro
+      - ./db/001.sql:/docker-entrypoint-initdb.d/001.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gifts -d gifts_dev -h localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *app
+    environment:
+      <<: *settings
+      GENERATION_USER_ID: ${DEV_GENERATION_USER_ID:-}
+      MAX_SAMPLES_JSON: ${DEV_SAMPLES_JSON:-}
+      MAX_WEBHOOK_SECRET: ${DEV_WEBHOOK_SECRET:?Set DEV_WEBHOOK_SECRET}
+      MAX_MINIAPP_BOT_URL: ${DEV_MAX_MINIAPP_BOT_URL:-https://max.ru/example_bot}
+      MAX_BOT_TOKEN: ${DEV_MAX_TOKEN:?Set DEV_MAX_TOKEN}
+      S3_BUCKET: ${DEV_S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${DEV_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${DEV_S3_SECRET_ACCESS_KEY:-}
+  worker:
+    <<: *app
+    command: ["python", "-m", "max_gifts.worker"]
+    environment:
+      <<: *settings
+      MAX_BOT_TOKEN: ${DEV_MAX_TOKEN:?Set DEV_MAX_TOKEN}
+  ai:
+    <<: *app
+    restart: on-failure:3
+    command: ["python", "-m", "max_gifts.jobs"]
+    environment:
+      <<: *settings
+      GENERATION_USER_ID: ${DEV_GENERATION_USER_ID:-}
+      YC_API_KEY: ${DEV_YC_API_KEY:-}
+      YC_FOLDER_ID: ${DEV_YC_FOLDER_ID:-}
+      MAX_AUDIO_HOSTS: ${DEV_MAX_AUDIO_HOSTS:-}
+  music:
+    <<: *app
+    restart: on-failure:3
+    command: ["python", "-m", "max_gifts.music"]
+    environment:
+      <<: *settings
+      MAX_BOT_TOKEN: ${DEV_MAX_TOKEN:?Set DEV_MAX_TOKEN}
+      YC_API_KEY: ${DEV_YC_API_KEY:-}
+      YC_FOLDER_ID: ${DEV_YC_FOLDER_ID:-}
+      KIE_API_KEY: ${DEV_KIE_API_KEY:-}
+      S3_BUCKET: ${DEV_S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${DEV_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${DEV_S3_SECRET_ACCESS_KEY:-}
+  cards:
+    <<: *app
+    command: ["python", "-m", "max_gifts.card_creation"]
+    environment:
+      <<: *settings
+      MAX_BOT_TOKEN: ${DEV_MAX_TOKEN:?Set DEV_MAX_TOKEN}
+      KIE_API_KEY: ${DEV_KIE_API_KEY:-}
+      S3_BUCKET: ${DEV_S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${DEV_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${DEV_S3_SECRET_ACCESS_KEY:-}
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DEV_DOMAIN: ${DEV_DOMAIN:?Set DEV_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+volumes:
+  data:
+  certificates:

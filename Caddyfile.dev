@@ -1,0 +1,5 @@
+{$DEV_DOMAIN} {
+    reverse_proxy /hooks/max api:8000
+    reverse_proxy /health api:8000
+    reverse_proxy /app/* api:8000
+}

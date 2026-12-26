@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!max_gifts/
+!max_gifts/*.py
+!max_gifts/webapp/
+!max_gifts/webapp/**
+
+!music_core/
+!music_core/*.py
